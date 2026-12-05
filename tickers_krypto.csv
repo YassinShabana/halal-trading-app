@@ -1,0 +1,201 @@
+ticker,name,category
+BTC-USD,Bitcoin,Krypto
+ETH-USD,Ethereum,Krypto
+SOL-USD,Solana,Krypto
+BNB-USD,BNB,Krypto
+XRP-USD,XRP,Krypto
+ADA-USD,Cardano,Krypto
+AVAX-USD,Avalanche,Krypto
+DOGE-USD,Dogecoin,Krypto
+DOT-USD,Polkadot,Krypto
+LINK-USD,Chainlink,Krypto
+TRX-USD,TRON,Krypto
+MATIC-USD,Polygon,Krypto
+POL-USD,Polygon Ecosystem Token,Krypto
+TON-USD,Toncoin,Krypto
+SHIB-USD,Shiba Inu,Krypto
+LTC-USD,Litecoin,Krypto
+BCH-USD,Bitcoin Cash,Krypto
+UNI-USD,Uniswap,Krypto
+NEAR-USD,NEAR Protocol,Krypto
+APT-USD,Aptos,Krypto
+SUI-USD,Sui,Krypto
+ICP-USD,Internet Computer,Krypto
+FIL-USD,Filecoin,Krypto
+ARB-USD,Arbitrum,Krypto
+OP-USD,Optimism,Krypto
+IMX-USD,Immutable,Krypto
+RENDER-USD,Render,Krypto
+FET-USD,Artificial Superintelligence Alliance,Krypto
+INJ-USD,Injective,Krypto
+STX-USD,Stacks,Krypto
+AAVE-USD,Aave,Krypto
+MKR-USD,Maker,Krypto
+GRT-USD,The Graph,Krypto
+ALGO-USD,Algorand,Krypto
+VET-USD,VeChain,Krypto
+HBAR-USD,Hedera,Krypto
+ATOM-USD,Cosmos,Krypto
+EGLD-USD,MultiversX,Krypto
+THETA-USD,Theta Network,Krypto
+FLOW-USD,Flow,Krypto
+SAND-USD,The Sandbox,Krypto
+MANA-USD,Decentraland,Krypto
+AXS-USD,Axie Infinity,Krypto
+GALA-USD,Gala,Krypto
+ENJ-USD,Enjin Coin,Krypto
+CHZ-USD,Chiliz,Krypto
+CRV-USD,Curve DAO Token,Krypto
+SNX-USD,Synthetix,Krypto
+COMP-USD,Compound,Krypto
+LDO-USD,Lido DAO,Krypto
+RPL-USD,Rocket Pool,Krypto
+KAVA-USD,Kava,Krypto
+ROSE-USD,Oasis,Krypto
+MINA-USD,Mina,Krypto
+ZIL-USD,Zilliqa,Krypto
+ONT-USD,Ontology,Krypto
+NEO-USD,Neo,Krypto
+QTUM-USD,Qtum,Krypto
+IOTA-USD,IOTA,Krypto
+EOS-USD,EOS,Krypto
+XTZ-USD,Tezos,Krypto
+DASH-USD,Dash,Krypto
+ZEC-USD,Zcash,Krypto
+XMR-USD,Monero,Krypto
+WAVES-USD,Waves,Krypto
+ICX-USD,ICON,Krypto
+SC-USD,Siacoin,Krypto
+DGB-USD,DigiByte,Krypto
+RVN-USD,Ravencoin,Krypto
+CELO-USD,Celo,Krypto
+ONE-USD,Harmony,Krypto
+ANKR-USD,Ankr,Krypto
+SKL-USD,SKALE,Krypto
+STORJ-USD,Storj,Krypto
+BAT-USD,Basic Attention Token,Krypto
+ZRX-USD,0x,Krypto
+1INCH-USD,1inch Network,Krypto
+SUSHI-USD,SushiSwap,Krypto
+YFI-USD,yearn.finance,Krypto
+BAL-USD,Balancer,Krypto
+UMA-USD,UMA,Krypto
+BAND-USD,Band Protocol,Krypto
+API3-USD,API3,Krypto
+RLC-USD,iExec RLC,Krypto
+GLM-USD,Golem,Krypto
+LPT-USD,Livepeer,Krypto
+MASK-USD,Mask Network,Krypto
+PENDLE-USD,Pendle,Krypto
+PYTH-USD,Pyth Network,Krypto
+JUP-USD,Jupiter,Krypto
+WIF-USD,dogwifhat,Krypto
+PEPE-USD,Pepe,Krypto
+BONK-USD,Bonk,Krypto
+FLOKI-USD,FLOKI,Krypto
+SEI-USD,Sei,Krypto
+TIA-USD,Celestia,Krypto
+STRK-USD,Starknet,Krypto
+DYM-USD,Dymension,Krypto
+ALT-USD,AltLayer,Krypto
+MANTA-USD,Manta Network,Krypto
+ONDO-USD,Ondo,Krypto
+ENA-USD,Ethena,Krypto
+W-USD,Wormhole,Krypto
+TNSR-USD,Tensor,Krypto
+ORDI-USD,ORDI,Krypto
+SATS-USD,1000SATS,Krypto
+KAS-USD,Kaspa,Krypto
+CFX-USD,Conflux,Krypto
+ASTR-USD,Astar,Krypto
+GLMR-USD,Moonbeam,Krypto
+MOVR-USD,Moonriver,Krypto
+KSM-USD,Kusama,Krypto
+ENS-USD,Ethereum Name Service,Krypto
+LRC-USD,Loopring,Krypto
+DYDX-USD,dYdX,Krypto
+GMX-USD,GMX,Krypto
+CVX-USD,Convex Finance,Krypto
+FXS-USD,Frax Share,Krypto
+LQTY-USD,Liquity,Krypto
+SSV-USD,ssv.network,Krypto
+AR-USD,AR Spot Token,Krypto
+AUDIO-USD,AUDIO Spot Token,Krypto
+BLUR-USD,BLUR Spot Token,Krypto
+BTT-USD,BTT Spot Token,Krypto
+C98-USD,C98 Spot Token,Krypto
+CKB-USD,CKB Spot Token,Krypto
+CTSI-USD,CTSI Spot Token,Krypto
+COTI-USD,COTI Spot Token,Krypto
+DENT-USD,DENT Spot Token,Krypto
+EDU-USD,EDU Spot Token,Krypto
+ELF-USD,ELF Spot Token,Krypto
+FLUX-USD,FLUX Spot Token,Krypto
+FRONT-USD,FRONT Spot Token,Krypto
+GAS-USD,GAS Spot Token,Krypto
+GNO-USD,GNO Spot Token,Krypto
+HNT-USD,HNT Spot Token,Krypto
+HOT-USD,HOT Spot Token,Krypto
+ILV-USD,ILV Spot Token,Krypto
+IOST-USD,IOST Spot Token,Krypto
+JASMY-USD,JASMY Spot Token,Krypto
+JOE-USD,JOE Spot Token,Krypto
+KDA-USD,KDA Spot Token,Krypto
+KLAY-USD,KLAY Spot Token,Krypto
+KNC-USD,KNC Spot Token,Krypto
+LUNC-USD,LUNC Spot Token,Krypto
+MEME-USD,MEME Spot Token,Krypto
+METIS-USD,METIS Spot Token,Krypto
+MLN-USD,MLN Spot Token,Krypto
+NMR-USD,NMR Spot Token,Krypto
+NKN-USD,NKN Spot Token,Krypto
+OCEAN-USD,OCEAN Spot Token,Krypto
+OGN-USD,OGN Spot Token,Krypto
+OMG-USD,OMG Spot Token,Krypto
+PAXG-USD,PAXG Spot Token,Krypto
+PROM-USD,PROM Spot Token,Krypto
+QNT-USD,QNT Spot Token,Krypto
+RAD-USD,RAD Spot Token,Krypto
+RAY-USD,RAY Spot Token,Krypto
+REQ-USD,REQ Spot Token,Krypto
+RSR-USD,RSR Spot Token,Krypto
+RUNE-USD,RUNE Spot Token,Krypto
+SFP-USD,SFP Spot Token,Krypto
+SLP-USD,SLP Spot Token,Krypto
+SPELL-USD,SPELL Spot Token,Krypto
+STEEM-USD,STEEM Spot Token,Krypto
+STRAX-USD,STRAX Spot Token,Krypto
+SXP-USD,SXP Spot Token,Krypto
+SYS-USD,SYS Spot Token,Krypto
+TFUEL-USD,TFUEL Spot Token,Krypto
+TLM-USD,TLM Spot Token,Krypto
+TOMO-USD,TOMO Spot Token,Krypto
+TRB-USD,TRB Spot Token,Krypto
+TRU-USD,TRU Spot Token,Krypto
+TWT-USD,TWT Spot Token,Krypto
+UOS-USD,UOS Spot Token,Krypto
+USTC-USD,USTC Spot Token,Krypto
+VANRY-USD,VANRY Spot Token,Krypto
+VGX-USD,VGX Spot Token,Krypto
+VTHO-USD,VTHO Spot Token,Krypto
+WAXP-USD,WAXP Spot Token,Krypto
+WIN-USD,WIN Spot Token,Krypto
+WOO-USD,WOO Spot Token,Krypto
+XEM-USD,XEM Spot Token,Krypto
+XNO-USD,XNO Spot Token,Krypto
+XVG-USD,XVG Spot Token,Krypto
+YGG-USD,YGG Spot Token,Krypto
+ZEN-USD,ZEN Spot Token,Krypto
+AEVO-USD,AEVO Spot Token,Krypto
+BICO-USD,BICO Spot Token,Krypto
+BIGTIME-USD,BIGTIME Spot Token,Krypto
+CAKE-USD,CAKE Spot Token,Krypto
+CHR-USD,CHR Spot Token,Krypto
+CLV-USD,CLV Spot Token,Krypto
+CYBER-USD,CYBER Spot Token,Krypto
+DUSK-USD,DUSK Spot Token,Krypto
+ETHFI-USD,ETHFI Spot Token,Krypto
+FIDA-USD,FIDA Spot Token,Krypto
+FORTH-USD,FORTH Spot Token,Krypto
+GTC-USD,GTC Spot Token,Krypto
+HIGH-USD,HIGH Spot Token,Krypto

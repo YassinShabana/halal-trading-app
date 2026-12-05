@@ -1,0 +1,501 @@
+ticker,name,category
+AAPL,Apple Inc.,Aktien
+MSFT,Microsoft Corp.,Aktien
+NVDA,NVIDIA Corp.,Aktien
+GOOGL,Alphabet Inc. Class A,Aktien
+GOOG,Alphabet Inc. Class C,Aktien
+AMZN,Amazon.com Inc.,Aktien
+META,Meta Platforms Inc.,Aktien
+TSLA,Tesla Inc.,Aktien
+AVGO,Broadcom Inc.,Aktien
+BRK-B,Berkshire Hathaway Inc. Class B,Aktien
+LLY,Eli Lilly and Co.,Aktien
+JPM,JPMorgan Chase & Co.,Aktien
+V,Visa Inc.,Aktien
+UNH,UnitedHealth Group Inc.,Aktien
+XOM,Exxon Mobil Corp.,Aktien
+MA,Mastercard Inc.,Aktien
+COST,Costco Wholesale Corp.,Aktien
+PG,Procter & Gamble Co.,Aktien
+JNJ,Johnson & Johnson,Aktien
+HD,Home Depot Inc.,Aktien
+ABBV,AbbVie Inc.,Aktien
+MRK,Merck & Co. Inc.,Aktien
+CRM,Salesforce Inc.,Aktien
+CVX,Chevron Corp.,Aktien
+BAC,Bank of America Corp.,Aktien
+AMD,Advanced Micro Devices Inc.,Aktien
+NFLX,Netflix Inc.,Aktien
+KO,Coca-Cola Co.,Aktien
+PEP,PepsiCo Inc.,Aktien
+TMO,Thermo Fisher Scientific Inc.,Aktien
+WMT,Walmart Inc.,Aktien
+ADBE,Adobe Inc.,Aktien
+ACN,Accenture plc,Aktien
+LIN,Linde plc,Aktien
+MCD,McDonald's Corp.,Aktien
+CSCO,Cisco Systems Inc.,Aktien
+ABT,Abbott Laboratories,Aktien
+DHR,Danaher Corp.,Aktien
+INTU,Intuit Inc.,Aktien
+AMAT,Applied Materials Inc.,Aktien
+WFC,Wells Fargo & Co.,Aktien
+TXN,Texas Instruments Inc.,Aktien
+VZ,Verizon Communications Inc.,Aktien
+PM,Philip Morris International Inc.,Aktien
+DIS,Walt Disney Co.,Aktien
+CMCSA,Comcast Corp.,Aktien
+QCOM,Qualcomm Inc.,Aktien
+ISRG,Intuitive Surgical Inc.,Aktien
+NOW,ServiceNow Inc.,Aktien
+IBM,IBM Corp.,Aktien
+GE,GE Aerospace,Aktien
+CAT,Caterpillar Inc.,Aktien
+SPGI,S&P Global Inc.,Aktien
+BKNG,Booking Holdings Inc.,Aktien
+HON,Honeywell International Inc.,Aktien
+AXP,American Express Co.,Aktien
+GS,Goldman Sachs Group Inc.,Aktien
+PFE,Pfizer Inc.,Aktien
+SYK,Stryker Corp.,Aktien
+LOW,Lowe's Companies Inc.,Aktien
+T,AT&T Inc.,Aktien
+AMGN,Amgen Inc.,Aktien
+ELV,Elevance Health Inc.,Aktien
+RTX,RTX Corp.,Aktien
+NEE,NextEra Energy Inc.,Aktien
+BLK,BlackRock Inc.,Aktien
+MS,Morgan Stanley,Aktien
+MDT,Medtronic plc,Aktien
+DE,Deere & Co.,Aktien
+C,Citigroup Inc.,Aktien
+BMY,Bristol-Myers Squibb Co.,Aktien
+PLD,Prologis Inc.,Aktien
+GILD,Gilead Sciences Inc.,Aktien
+CB,Chubb Ltd.,Aktien
+LRCX,Lam Research Corp.,Aktien
+SCHW,Charles Schwab Corp.,Aktien
+ADI,Analog Devices Inc.,Aktien
+TJX,TJX Companies Inc.,Aktien
+CI,Cigna Group,Aktien
+BSX,Boston Scientific Corp.,Aktien
+MMC,Marsh & McLennan Companies,Aktien
+VRTX,Vertex Pharmaceuticals Inc.,Aktien
+MDLZ,Mondelez International Inc.,Aktien
+MU,Micron Technology Inc.,Aktien
+REGN,Regeneron Pharmaceuticals Inc.,Aktien
+ANET,Arista Networks Inc.,Aktien
+KLAC,KLA Corp.,Aktien
+SBUX,Starbucks Corp.,Aktien
+ZTS,Zoetis Inc.,Aktien
+FI,Fiserv Inc.,Aktien
+MO,Altria Group Inc.,Aktien
+EOG,EOG Resources Inc.,Aktien
+SO,Southern Co.,Aktien
+DUK,Duke Energy Corp.,Aktien
+SLB,SLB,Aktien
+BDX,Becton Dickinson and Co.,Aktien
+ITW,Illinois Tool Works Inc.,Aktien
+NOC,Northrop Grumman Corp.,Aktien
+SNPS,Synopsys Inc.,Aktien
+CDNS,Cadence Design Systems Inc.,Aktien
+AON,Aon plc,Aktien
+EQIX,Equinix Inc.,Aktien
+HCA,HCA Healthcare Inc.,Aktien
+APD,Air Products and Chemicals Inc.,Aktien
+CL,Colgate-Palmolive Co.,Aktien
+CSX,CSX Corp.,Aktien
+NSC,Norfolk Southern Corp.,Aktien
+UNP,Union Pacific Corp.,Aktien
+WM,Waste Management Inc.,Aktien
+FCX,Freeport-McMoRan Inc.,Aktien
+MPC,Marathon Petroleum Corp.,Aktien
+PSX,Phillips 66,Aktien
+VLO,Valero Energy Corp.,Aktien
+PH,Parker-Hannifin Corp.,Aktien
+EMR,Emerson Electric Co.,Aktien
+ROP,Roper Technologies Inc.,Aktien
+PCAR,PACCAR Inc.,Aktien
+ORLY,O'Reilly Automotive Inc.,Aktien
+AZO,AutoZone Inc.,Aktien
+MAR,Marriott International Inc.,Aktien
+HLT,Hilton Worldwide Holdings Inc.,Aktien
+CMG,Chipotle Mexican Grill Inc.,Aktien
+SHW,Sherwin-Williams Co.,Aktien
+ECL,Ecolab Inc.,Aktien
+TRV,Travelers Companies Inc.,Aktien
+PGR,Progressive Corp.,Aktien
+AIG,American International Group,Aktien
+MET,MetLife Inc.,Aktien
+PRU,Prudential Financial Inc.,Aktien
+ALL,Allstate Corp.,Aktien
+MCO,Moody's Corp.,Aktien
+ICE,Intercontinental Exchange Inc.,Aktien
+CME,CME Group Inc.,Aktien
+COF,Capital One Financial Corp.,Aktien
+DFS,Discover Financial Services,Aktien
+BK,Bank of New York Mellon Corp.,Aktien
+STT,State Street Corp.,Aktien
+TFC,Truist Financial Corp.,Aktien
+USB,U.S. Bancorp,Aktien
+PNC,PNC Financial Services Group,Aktien
+KMB,Kimberly-Clark Corp.,Aktien
+GIS,General Mills Inc.,Aktien
+K,Kellanova,Aktien
+HSY,Hershey Co.,Aktien
+SYY,Sysco Corp.,Aktien
+KR,Kroger Co.,Aktien
+DG,Dollar General Corp.,Aktien
+DLTR,Dollar Tree Inc.,Aktien
+ROST,Ross Stores Inc.,Aktien
+YUM,Yum! Brands Inc.,Aktien
+LULU,Lululemon Athletica Inc.,Aktien
+NKE,Nike Inc.,Aktien
+DECK,Deckers Outdoor Corp.,Aktien
+CRWD,CrowdStrike Holdings Inc.,Aktien
+PANW,Palo Alto Networks Inc.,Aktien
+FTNT,Fortinet Inc.,Aktien
+DDOG,Datadog Inc.,Aktien
+SNOW,Snowflake Inc.,Aktien
+MDB,MongoDB Inc.,Aktien
+PLTR,Palantir Technologies Inc.,Aktien
+TEAM,Atlassian Corp.,Aktien
+WDAY,Workday Inc.,Aktien
+HUBS,HubSpot Inc.,Aktien
+TTD,Trade Desk Inc.,Aktien
+COIN,Coinbase Global Inc.,Aktien
+SQ,Block Inc.,Aktien
+PYPL,PayPal Holdings Inc.,Aktien
+SHOP,Shopify Inc.,Aktien
+UBER,Uber Technologies Inc.,Aktien
+ABNB,Airbnb Inc.,Aktien
+DASH,DoorDash Inc.,Aktien
+LYFT,Lyft Inc.,Aktien
+SPOT,Spotify Technology S.A.,Aktien
+RBLX,Roblox Corp.,Aktien
+U,Unity Software Inc.,Aktien
+EA,Electronic Arts Inc.,Aktien
+TTWO,Take-Two Interactive Software,Aktien
+NET,Cloudflare Inc.,Aktien
+ZS,Zscaler Inc.,Aktien
+OKTA,Okta Inc.,Aktien
+TWLO,Twilio Inc.,Aktien
+DOCU,DocuSign Inc.,Aktien
+ZM,Zoom Video Communications,Aktien
+ROKU,Roku Inc.,Aktien
+PINS,Pinterest Inc.,Aktien
+SNAP,Snap Inc.,Aktien
+MTCH,Match Group Inc.,Aktien
+EXPE,Expedia Group Inc.,Aktien
+DAL,Delta Air Lines Inc.,Aktien
+UAL,United Airlines Holdings Inc.,Aktien
+AAL,American Airlines Group,Aktien
+LUV,Southwest Airlines Co.,Aktien
+ALK,Alaska Air Group Inc.,Aktien
+RCL,Royal Caribbean Cruises Ltd.,Aktien
+CCL,Carnival Corp.,Aktien
+NCLH,Norwegian Cruise Line Holdings,Aktien
+MARA,MARA Holdings Inc.,Aktien
+RIOT,Riot Platforms Inc.,Aktien
+CLSK,CleanSpark Inc.,Aktien
+MSTR,MicroStrategy Inc.,Aktien
+MRVL,Marvell Technology Inc.,Aktien
+ON,ON Semiconductor Corp.,Aktien
+NXPI,NXP Semiconductors N.V.,Aktien
+MPWR,Monolithic Power Systems Inc.,Aktien
+SWKS,Skyworks Solutions Inc.,Aktien
+QRVO,Qorvo Inc.,Aktien
+TER,Teradyne Inc.,Aktien
+ENTG,Entegris Inc.,Aktien
+SMCI,Super Micro Computer Inc.,Aktien
+DELL,Dell Technologies Inc.,Aktien
+HPQ,HP Inc.,Aktien
+HPE,Hewlett Packard Enterprise,Aktien
+STX,Seagate Technology Holdings,Aktien
+WDC,Western Digital Corp.,Aktien
+NTAP,NetApp Inc.,Aktien
+PSTG,Pure Storage Inc.,Aktien
+GEN,Gen Digital Inc.,Aktien
+CHKP,Check Point Software Technologies,Aktien
+SAP.DE,SAP SE,Aktien
+SIE.DE,Siemens AG,Aktien
+ALV.DE,Allianz SE,Aktien
+DTE.DE,Deutsche Telekom AG,Aktien
+AIR.PA,Airbus SE,Aktien
+MC.PA,LVMH Moët Hennessy Louis Vuitton,Aktien
+OR.PA,L'Oréal S.A.,Aktien
+RMS.PA,Hermès International SCA,Aktien
+SAN.PA,Sanofi S.A.,Aktien
+TTE.PA,TotalEnergies SE,Aktien
+ASML.AS,ASML Holding N.V.,Aktien
+NOVO-B.CO,Novo Nordisk A/S,Aktien
+AZN.L,AstraZeneca plc,Aktien
+SHEL.L,Shell plc,Aktien
+ULVR.L,Unilever plc,Aktien
+NESN.SW,Nestlé S.A.,Aktien
+ROG.SW,Roche Holding AG,Aktien
+NOVN.SW,Novartis AG,Aktien
+7203.T,Toyota Motor Corp.,Aktien
+6758.T,Sony Group Corp.,Aktien
+9984.T,SoftBank Group Corp.,Aktien
+6861.T,Keyence Corp.,Aktien
+8035.T,Tokyo Electron Ltd.,Aktien
+0700.HK,Tencent Holdings Ltd.,Aktien
+9988.HK,Alibaba Group Holding Ltd.,Aktien
+3690.HK,Meituan,Aktien
+1211.HK,BYD Co. Ltd.,Aktien
+2222.SR,Saudi Arabian Oil Co. (Aramco),Aktien
+2010.SR,Saudi Basic Industries Corp. (SABIC),Aktien
+1120.SR,Al Rajhi Bank,Aktien
+7010.SR,Saudi Telecom Co. (stc),Aktien
+A,A Equity,Aktien
+AAP,AAP Equity,Aktien
+ACGL,ACGL Equity,Aktien
+ADM,ADM Equity,Aktien
+ADP,ADP Equity,Aktien
+ADSK,ADSK Equity,Aktien
+AEE,AEE Equity,Aktien
+AEP,AEP Equity,Aktien
+AES,AES Equity,Aktien
+AFL,AFL Equity,Aktien
+AIZ,AIZ Equity,Aktien
+AJG,AJG Equity,Aktien
+AKAM,AKAM Equity,Aktien
+ALB,ALB Equity,Aktien
+ALGN,ALGN Equity,Aktien
+ALLE,ALLE Equity,Aktien
+AMCR,AMCR Equity,Aktien
+AME,AME Equity,Aktien
+AMP,AMP Equity,Aktien
+AMT,AMT Equity,Aktien
+AOS,AOS Equity,Aktien
+APA,APA Equity,Aktien
+APH,APH Equity,Aktien
+APTV,APTV Equity,Aktien
+ARE,ARE Equity,Aktien
+ARES,ARES Equity,Aktien
+ATO,ATO Equity,Aktien
+ATVI,ATVI Equity,Aktien
+AVB,AVB Equity,Aktien
+AVY,AVY Equity,Aktien
+AWK,AWK Equity,Aktien
+AXON,AXON Equity,Aktien
+BA,BA Equity,Aktien
+BALL,BALL Equity,Aktien
+BAX,BAX Equity,Aktien
+BBWI,BBWI Equity,Aktien
+BBY,BBY Equity,Aktien
+BEN,BEN Equity,Aktien
+BF-B,BF-B Equity,Aktien
+BG,BG Equity,Aktien
+BIIB,BIIB Equity,Aktien
+BIO,BIO Equity,Aktien
+BKR,BKR Equity,Aktien
+BLDR,BLDR Equity,Aktien
+BR,BR Equity,Aktien
+BRK-A,BRK-A Equity,Aktien
+BRO,BRO Equity,Aktien
+BX,BX Equity,Aktien
+BXP,BXP Equity,Aktien
+CAG,CAG Equity,Aktien
+CAH,CAH Equity,Aktien
+CARR,CARR Equity,Aktien
+CBOE,CBOE Equity,Aktien
+CBRE,CBRE Equity,Aktien
+CCI,CCI Equity,Aktien
+CDW,CDW Equity,Aktien
+CE,CE Equity,Aktien
+CEG,CEG Equity,Aktien
+CF,CF Equity,Aktien
+CFG,CFG Equity,Aktien
+CHD,CHD Equity,Aktien
+CHRW,CHRW Equity,Aktien
+CHTR,CHTR Equity,Aktien
+CINF,CINF Equity,Aktien
+CLX,CLX Equity,Aktien
+CMA,CMA Equity,Aktien
+CMI,CMI Equity,Aktien
+CMS,CMS Equity,Aktien
+CNC,CNC Equity,Aktien
+CNP,CNP Equity,Aktien
+COO,COO Equity,Aktien
+COP,COP Equity,Aktien
+COR,COR Equity,Aktien
+CPAY,CPAY Equity,Aktien
+CPB,CPB Equity,Aktien
+CPRT,CPRT Equity,Aktien
+CPT,CPT Equity,Aktien
+CRL,CRL Equity,Aktien
+CSGP,CSGP Equity,Aktien
+CTAS,CTAS Equity,Aktien
+CTLT,CTLT Equity,Aktien
+CTRA,CTRA Equity,Aktien
+CTSH,CTSH Equity,Aktien
+CTVA,CTVA Equity,Aktien
+CVS,CVS Equity,Aktien
+CZR,CZR Equity,Aktien
+D,D Equity,Aktien
+DAY,DAY Equity,Aktien
+DD,DD Equity,Aktien
+DGX,DGX Equity,Aktien
+DHI,DHI Equity,Aktien
+DLR,DLR Equity,Aktien
+DOC,DOC Equity,Aktien
+DOV,DOV Equity,Aktien
+DOW,DOW Equity,Aktien
+DPZ,DPZ Equity,Aktien
+DRI,DRI Equity,Aktien
+DTE,DTE Equity,Aktien
+DVA,DVA Equity,Aktien
+DVN,DVN Equity,Aktien
+DXCM,DXCM Equity,Aktien
+EBAY,EBAY Equity,Aktien
+ED,ED Equity,Aktien
+EFX,EFX Equity,Aktien
+EG,EG Equity,Aktien
+EIX,EIX Equity,Aktien
+EL,EL Equity,Aktien
+EMN,EMN Equity,Aktien
+ENPH,ENPH Equity,Aktien
+EPAM,EPAM Equity,Aktien
+EQR,EQR Equity,Aktien
+EQT,EQT Equity,Aktien
+ERIE,ERIE Equity,Aktien
+ES,ES Equity,Aktien
+ESS,ESS Equity,Aktien
+ETN,ETN Equity,Aktien
+ETR,ETR Equity,Aktien
+EVRG,EVRG Equity,Aktien
+EW,EW Equity,Aktien
+EXC,EXC Equity,Aktien
+EXPD,EXPD Equity,Aktien
+EXR,EXR Equity,Aktien
+F,F Equity,Aktien
+FANG,FANG Equity,Aktien
+FAST,FAST Equity,Aktien
+FDS,FDS Equity,Aktien
+FDX,FDX Equity,Aktien
+FE,FE Equity,Aktien
+FFIV,FFIV Equity,Aktien
+FICO,FICO Equity,Aktien
+FIS,FIS Equity,Aktien
+FITB,FITB Equity,Aktien
+FLT,FLT Equity,Aktien
+FMC,FMC Equity,Aktien
+FOX,FOX Equity,Aktien
+FOXA,FOXA Equity,Aktien
+FRT,FRT Equity,Aktien
+FSLR,FSLR Equity,Aktien
+FTV,FTV Equity,Aktien
+GD,GD Equity,Aktien
+GDDY,GDDY Equity,Aktien
+GEHC,GEHC Equity,Aktien
+GEV,GEV Equity,Aktien
+GL,GL Equity,Aktien
+GLW,GLW Equity,Aktien
+GM,GM Equity,Aktien
+GNRC,GNRC Equity,Aktien
+GPC,GPC Equity,Aktien
+GPN,GPN Equity,Aktien
+GRMN,GRMN Equity,Aktien
+GWW,GWW Equity,Aktien
+HAL,HAL Equity,Aktien
+HAS,HAS Equity,Aktien
+HBAN,HBAN Equity,Aktien
+HEI,HEI Equity,Aktien
+HIG,HIG Equity,Aktien
+HII,HII Equity,Aktien
+HOLX,HOLX Equity,Aktien
+HRL,HRL Equity,Aktien
+HSIC,HSIC Equity,Aktien
+HST,HST Equity,Aktien
+HUBB,HUBB Equity,Aktien
+HUM,HUM Equity,Aktien
+HWM,HWM Equity,Aktien
+IDXX,IDXX Equity,Aktien
+IEX,IEX Equity,Aktien
+IFF,IFF Equity,Aktien
+ILMN,ILMN Equity,Aktien
+INCY,INCY Equity,Aktien
+INTC,INTC Equity,Aktien
+INVH,INVH Equity,Aktien
+IP,IP Equity,Aktien
+IPG,IPG Equity,Aktien
+IQV,IQV Equity,Aktien
+IR,IR Equity,Aktien
+IRM,IRM Equity,Aktien
+IT,IT Equity,Aktien
+IVZ,IVZ Equity,Aktien
+J,J Equity,Aktien
+JBHT,JBHT Equity,Aktien
+JBL,JBL Equity,Aktien
+JCI,JCI Equity,Aktien
+JKHY,JKHY Equity,Aktien
+JNPR,JNPR Equity,Aktien
+KDP,KDP Equity,Aktien
+KEY,KEY Equity,Aktien
+KEYS,KEYS Equity,Aktien
+KHC,KHC Equity,Aktien
+KIM,KIM Equity,Aktien
+KKR,KKR Equity,Aktien
+KMI,KMI Equity,Aktien
+KMX,KMX Equity,Aktien
+KVUE,KVUE Equity,Aktien
+L,L Equity,Aktien
+LDOS,LDOS Equity,Aktien
+LEN,LEN Equity,Aktien
+LH,LH Equity,Aktien
+LHX,LHX Equity,Aktien
+LKQ,LKQ Equity,Aktien
+LMT,LMT Equity,Aktien
+LNT,LNT Equity,Aktien
+LVS,LVS Equity,Aktien
+LW,LW Equity,Aktien
+LYB,LYB Equity,Aktien
+LYV,LYV Equity,Aktien
+MAA,MAA Equity,Aktien
+MAS,MAS Equity,Aktien
+MCHP,MCHP Equity,Aktien
+MCK,MCK Equity,Aktien
+MGM,MGM Equity,Aktien
+MHK,MHK Equity,Aktien
+MKC,MKC Equity,Aktien
+MKTX,MKTX Equity,Aktien
+MLM,MLM Equity,Aktien
+MMM,MMM Equity,Aktien
+MNST,MNST Equity,Aktien
+MOH,MOH Equity,Aktien
+MOS,MOS Equity,Aktien
+MRNA,MRNA Equity,Aktien
+MRO,MRO Equity,Aktien
+MSCI,MSCI Equity,Aktien
+MSI,MSI Equity,Aktien
+MTB,MTB Equity,Aktien
+MTD,MTD Equity,Aktien
+NDAQ,NDAQ Equity,Aktien
+NDSN,NDSN Equity,Aktien
+NEM,NEM Equity,Aktien
+NI,NI Equity,Aktien
+NRG,NRG Equity,Aktien
+NTRS,NTRS Equity,Aktien
+NUE,NUE Equity,Aktien
+NVR,NVR Equity,Aktien
+NWL,NWL Equity,Aktien
+NWS,NWS Equity,Aktien
+NWSA,NWSA Equity,Aktien
+O,O Equity,Aktien
+ODFL,ODFL Equity,Aktien
+OKE,OKE Equity,Aktien
+OMC,OMC Equity,Aktien
+ORCL,ORCL Equity,Aktien
+OTIS,OTIS Equity,Aktien
+OXY,OXY Equity,Aktien
+PARA,PARA Equity,Aktien
+PAYC,PAYC Equity,Aktien
+PAYX,PAYX Equity,Aktien
+PCG,PCG Equity,Aktien
+PEG,PEG Equity,Aktien
+PFG,PFG Equity,Aktien
+PHM,PHM Equity,Aktien
+PKG,PKG Equity,Aktien
+PNR,PNR Equity,Aktien

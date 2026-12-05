@@ -1,0 +1,51 @@
+ticker,name,category
+GC=F,Gold Futures,Rohstoffe
+SI=F,Silber Futures,Rohstoffe
+PL=F,Platin Futures,Rohstoffe
+PA=F,Palladium Futures,Rohstoffe
+HG=F,Kupfer Futures,Rohstoffe
+CL=F,WTI Rohöl Futures,Rohstoffe
+BZ=F,Brent Rohöl Futures,Rohstoffe
+NG=F,Erdgas Futures,Rohstoffe
+RB=F,Benzin RBOB Futures,Rohstoffe
+HO=F,Heizöl Futures,Rohstoffe
+ZC=F,Mais Futures,Rohstoffe
+ZW=F,Weizen Futures,Rohstoffe
+ZS=F,Sojabohnen Futures,Rohstoffe
+ZM=F,Sojaschrot Futures,Rohstoffe
+ZL=F,Sojaöl Futures,Rohstoffe
+ZO=F,Hafer Futures,Rohstoffe
+ZR=F,Reis Futures,Rohstoffe
+KC=F,Kaffee Futures,Rohstoffe
+SB=F,Zucker Nr. 11 Futures,Rohstoffe
+CC=F,Kakao Futures,Rohstoffe
+CT=F,Baumwolle Nr. 2 Futures,Rohstoffe
+OJ=F,Orangensaft Futures,Rohstoffe
+LB=F,Bauholz (Lumber) Futures,Rohstoffe
+LE=F,Lebendrind Futures,Rohstoffe
+GF=F,Mastrind Futures,Rohstoffe
+HE=F,Magere Schweine Futures,Rohstoffe
+ALI=F,Aluminium Futures,Rohstoffe
+HRC=F,Warmbandstahl Futures,Rohstoffe
+UX=F,Uran Futures,Rohstoffe
+XAUUSD=X,Gold Spot (XAU/USD),Rohstoffe
+XAGUSD=X,Silber Spot (XAG/USD),Rohstoffe
+XPTUSD=X,Platin Spot (XPT/USD),Rohstoffe
+XPDUSD=X,Palladium Spot (XPD/USD),Rohstoffe
+GLD,Gold Spot Proxy (GLD),Rohstoffe
+IAU,Gold Spot Proxy (IAU),Rohstoffe
+SLV,Silber Spot Proxy (SLV),Rohstoffe
+PPLT,Platin Spot Proxy (PPLT),Rohstoffe
+PALL,Palladium Spot Proxy (PALL),Rohstoffe
+USO,WTI Rohöl Proxy (USO),Rohstoffe
+BNO,Brent Rohöl Proxy (BNO),Rohstoffe
+UNG,Erdgas Proxy (UNG),Rohstoffe
+CORN,Mais Proxy (CORN),Rohstoffe
+WEAT,Weizen Proxy (WEAT),Rohstoffe
+SOYB,Sojabohnen Proxy (SOYB),Rohstoffe
+CANE,Zucker Proxy (CANE),Rohstoffe
+NIB,Kakao Proxy (NIB),Rohstoffe
+JO,Kaffee Proxy (JO),Rohstoffe
+CPER,Kupfer Proxy (CPER),Rohstoffe
+URA,Uran Proxy (URA),Rohstoffe
+DBA,Agrar-Rohstoffe Korb (DBA),Rohstoffe

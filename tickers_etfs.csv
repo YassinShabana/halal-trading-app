@@ -1,0 +1,101 @@
+ticker,name,category
+SPUS,SP Funds S&P 500 Sharia Industry Exclusions ETF,ETFs
+HLAL,Wahed FTSE USA Shariah ETF,ETFs
+UMMA,Wahed Dow Jones Islamic World ETF,ETFs
+SPRE,SP Funds S&P World (ex-US) ETF,ETFs
+SPSK,SP Funds Dow Jones Global Sukuk ETF,ETFs
+ISUS.L,iShares MSCI USA Islamic UCITS ETF,ETFs
+ISDW.L,iShares MSCI World Islamic UCITS ETF,ETFs
+ISDE.L,iShares MSCI EM Islamic UCITS ETF,ETFs
+SPY,SPDR S&P 500 ETF Trust,ETFs
+VOO,Vanguard S&P 500 ETF,ETFs
+IVV,iShares Core S&P 500 ETF,ETFs
+QQQ,Invesco QQQ Trust,ETFs
+QQQM,Invesco NASDAQ 100 ETF,ETFs
+VTI,Vanguard Total Stock Market ETF,ETFs
+IWM,iShares Russell 2000 ETF,ETFs
+DIA,SPDR Dow Jones Industrial Average ETF,ETFs
+EFA,iShares MSCI EAFE ETF,ETFs
+VEA,Vanguard FTSE Developed Markets ETF,ETFs
+EEM,iShares MSCI Emerging Markets ETF,ETFs
+VWO,Vanguard FTSE Emerging Markets ETF,ETFs
+ACWI,iShares MSCI ACWI ETF,ETFs
+VT,Vanguard Total World Stock ETF,ETFs
+XLK,Technology Select Sector SPDR Fund,ETFs
+XLF,Financial Select Sector SPDR Fund,ETFs
+XLV,Health Care Select Sector SPDR Fund,ETFs
+XLE,Energy Select Sector SPDR Fund,ETFs
+XLI,Industrial Select Sector SPDR Fund,ETFs
+XLY,Consumer Discretionary Select Sector SPDR Fund,ETFs
+XLP,Consumer Staples Select Sector SPDR Fund,ETFs
+XLU,Utilities Select Sector SPDR Fund,ETFs
+XLB,Materials Select Sector SPDR Fund,ETFs
+XLRE,Real Estate Select Sector SPDR Fund,ETFs
+XLC,Communication Services Select Sector SPDR Fund,ETFs
+SMH,VanEck Semiconductor ETF,ETFs
+SOXX,iShares Semiconductor ETF,ETFs
+IGV,iShares Expanded Tech-Software Sector ETF,ETFs
+HACK,Amplify Cybersecurity ETF,ETFs
+CIBR,First Trust NASDAQ Cybersecurity ETF,ETFs
+BOTZ,Global X Robotics & Artificial Intelligence ETF,ETFs
+AIQ,Global X Artificial Intelligence & Technology ETF,ETFs
+ARKK,ARK Innovation ETF,ETFs
+ICLN,iShares Global Clean Energy ETF,ETFs
+TAN,Invesco Solar ETF,ETFs
+LIT,Global X Lithium & Battery Tech ETF,ETFs
+URA,Global X Uranium ETF,ETFs
+GDX,VanEck Gold Miners ETF,ETFs
+GDXJ,VanEck Junior Gold Miners ETF,ETFs
+SIL,Global X Silver Miners ETF,ETFs
+COPX,Global X Copper Miners ETF,ETFs
+XOP,SPDR S&P Oil & Gas Exploration & Production ETF,ETFs
+OIH,VanEck Oil Services ETF,ETFs
+GLD,SPDR Gold Shares,ETFs
+IAU,iShares Gold Trust,ETFs
+SLV,iShares Silver Trust,ETFs
+PPLT,abrdn Physical Platinum Shares ETF,ETFs
+PALL,abrdn Physical Palladium Shares ETF,ETFs
+USO,United States Oil Fund,ETFs
+UNG,United States Natural Gas Fund,ETFs
+TLT,iShares 20+ Year Treasury Bond ETF,ETFs
+IEF,iShares 7-10 Year Treasury Bond ETF,ETFs
+SHY,iShares 1-3 Year Treasury Bond ETF,ETFs
+BND,Vanguard Total Bond Market ETF,ETFs
+AGG,iShares Core U.S. Aggregate Bond ETF,ETFs
+LQD,iShares iBoxx $ Investment Grade Corporate Bond ETF,ETFs
+HYG,iShares iBoxx $ High Yield Corporate Bond ETF,ETFs
+EMB,iShares J.P. Morgan USD Emerging Markets Bond ETF,ETFs
+VNQ,Vanguard Real Estate ETF,ETFs
+IYR,iShares U.S. Real Estate ETF,ETFs
+SCHD,Schwab U.S. Dividend Equity ETF,ETFs
+VYM,Vanguard High Dividend Yield ETF,ETFs
+DVY,iShares Select Dividend ETF,ETFs
+NOBL,ProShares S&P 500 Dividend Aristocrats ETF,ETFs
+MTUM,iShares MSCI USA Momentum Factor ETF,ETFs
+QUAL,iShares MSCI USA Quality Factor ETF,ETFs
+USMV,iShares MSCI USA Min Vol Factor ETF,ETFs
+VLUE,iShares MSCI USA Value Factor ETF,ETFs
+MGK,Vanguard Mega Cap Growth ETF,ETFs
+MGV,Vanguard Mega Cap Value ETF,ETFs
+RSP,Invesco S&P 500 Equal Weight ETF,ETFs
+MDY,SPDR S&P MidCap 400 ETF,ETFs
+IJH,iShares Core S&P Mid-Cap ETF,ETFs
+IJR,iShares Core S&P Small-Cap ETF,ETFs
+KWEB,KraneShares CSI China Internet ETF,ETFs
+MCHI,iShares MSCI China ETF,ETFs
+FXI,iShares China Large-Cap ETF,ETFs
+EWJ,iShares MSCI Japan ETF,ETFs
+EWG,iShares MSCI Germany ETF,ETFs
+EWU,iShares MSCI United Kingdom ETF,ETFs
+EWZ,iShares MSCI Brazil ETF,ETFs
+EWW,iShares MSCI Mexico ETF,ETFs
+INDA,iShares MSCI India ETF,ETFs
+EWT,iShares MSCI Taiwan ETF,ETFs
+EWY,iShares MSCI South Korea ETF,ETFs
+EWC,iShares MSCI Canada ETF,ETFs
+EWA,iShares MSCI Australia ETF,ETFs
+EWH,iShares MSCI Hong Kong ETF,ETFs
+KSA,iShares MSCI Saudi Arabia ETF,ETFs
+IBIT,iShares Bitcoin Trust ETF,ETFs
+FBTC,Fidelity Wise Origin Bitcoin Fund,ETFs
+ETHA,iShares Ethereum Trust ETF,ETFs
