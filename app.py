@@ -46,6 +46,38 @@ MIN_PROFIT_PRESETS: Dict[str, float] = {
     "25 %": 25.0,
 }
 
+TRADING_KEYWORDS: List[str] = [
+    "aktie",
+    "kurs",
+    "chart",
+    "ziel",
+    "gewinn",
+    "stopp",
+    "sl",
+    "tp",
+    "crv",
+    "winrate",
+    "trefferquote",
+    "strategie",
+    "muster",
+    "fvg",
+    "volatilität",
+    "atr",
+    "ema",
+    "rsi",
+    "halal",
+    "aaoifi",
+    "scharia",
+    "news",
+    "setup",
+    "kaufen",
+    "empfehl",
+    "krypto",
+    "forex",
+    "etf",
+    "rohstoff",
+]
+
 
 st.set_page_config(
     page_title="JARVIS // Agentic Trading & AAOIFI HUD",
@@ -88,7 +120,8 @@ def _init_state() -> None:
                 "role": "assistant",
                 "content": (
                     "Jarvis online. Ich analysiere 40 Strategien & Muster, Fair Value Gaps, "
-                    "Volatilität, AAOIFI-Halal-Status, Chart-Screenshots und Markt-Nachrichten."
+                    "Volatilität, AAOIFI-Halal-Status, Chart-Screenshots, Markt-Nachrichten "
+                    "und beantworte auch allgemeine Fragen."
                 ),
             }
         ],
@@ -157,6 +190,62 @@ def apply_profit_target_to_analysis(raw_analysis: Dict[str, Any], min_profit_pct
     return out
 
 
+def build_deep_rationale(analysis: Dict[str, Any], min_profit_pct: float) -> Dict[str, List[str]]:
+    df = analysis.get("history")
+    reasons: List[str] = []
+    risks: List[str] = []
+
+    if df is not None and not df.empty and len(df) >= 50:
+        close_s = df["Close"].astype(float)
+        last_c = float(close_s.iloc[-1])
+        ema20_val = float(_ema(close_s, 20).iloc[-1])
+        ema50_val = float(_ema(close_s, 50).iloc[-1])
+        rsi_val = float(_rsi(close_s, 14).iloc[-1])
+
+        if last_c > ema20_val and ema20_val > ema50_val:
+            reasons.append(
+                f"Aufwärtstrend intakt: Kurs ({last_c:.4f}) liegt über EMA 20 ({ema20_val:.4f}) und EMA 50 ({ema50_val:.4f})."
+            )
+        elif last_c < ema50_val:
+            risks.append(
+                f"Gegenwind durch Trend: Kurs ({last_c:.4f}) notiert unter EMA 50 ({ema50_val:.4f})."
+            )
+        else:
+            reasons.append(
+                f"Übergangsphase: Kurs ({last_c:.4f}) testet EMA 20 ({ema20_val:.4f}) / EMA 50 ({ema50_val:.4f})."
+            )
+
+        if rsi_val >= 70:
+            risks.append(f"RSI (14) bei {rsi_val:.1f} (überkauft): Rücksetzergefahr vor weiterem Anstieg.")
+        elif rsi_val <= 30:
+            reasons.append(f"RSI (14) bei {rsi_val:.1f} (überverkauft): Rebound-Chance vorhanden.")
+        else:
+            reasons.append(f"RSI (14) bei {rsi_val:.1f} im neutralen Bereich – noch Spielraum nach oben.")
+
+    vol_info = analysis.get("volatility") or {}
+    atr_pct = float(vol_info.get("atr_pct") or 0.0)
+    if atr_pct > 0:
+        est_days = max(1, int(round(min_profit_pct / max(0.5, atr_pct * 0.7))))
+        reasons.append(
+            f"Bei {atr_pct:.2f} % ATR braucht ein +{min_profit_pct:.0f}%-Zug grob ~{est_days} Handelstage (ohne Rücksetzer)."
+        )
+
+    rr = float(analysis.get("rr_ratio") or 2.0)
+    stop_p = float(analysis.get("stop_loss") or 0.0)
+    entry_p = float(analysis.get("entry") or 0.0)
+    if entry_p > 0 and stop_p > 0:
+        sl_dist_pct = ((entry_p - stop_p) / entry_p) * 100.0
+        risks.append(
+            f"Bei +{min_profit_pct:.0f}% Ziel und CRV {rr:.1f}:1 liegt der rechnerische Stopp ca. -{sl_dist_pct:.1f}% unter Entry – auf Chart-Unterstützung achten."
+        )
+
+    halal_info = analysis.get("halal") or {}
+    if not bool(halal_info.get("is_halal", False)):
+        risks.append(f"AAOIFI-Hinweis: Status aktuell '{halal_info.get('status', 'Nicht konform')}'.")
+
+    return {"reasons": reasons, "risks": risks}
+
+
 def _read_gemini_api_key() -> str:
     secret_key = ""
     try:
@@ -189,7 +278,7 @@ def analyze_chart_image_with_ai(pil_img: Image.Image, ticker: str, min_profit_pc
         target_hint = f"+{min_profit_pct:.0f} %"
         return (
             f"**Lokale Bild-Vorprüfung ({ticker}, {w}x{h}px):**\n"
-            f"- Hinweis: Für eine tiefe KI-Kerzen- und Struktur-Analyse bitte `GEMINI_API_KEY` in `.streamlit/secrets.toml` hinterlegen.\n"
+            f"- Hinweis: Für eine tiefe KI-Kerzen- und Struktur-Analyse bitte `GEMINI_API_KEY` in `.streamlit/secrets.toml` oder den Streamlit-Cloud-Secrets hinterlegen.\n"
             f"- Dein gewähltes Mindest-Gewinnziel liegt bei **{target_hint}**.\n"
             f"- Prüfe im Chart: Liegt über dem aktuellen Kurs genug Platz bis zum nächsten Widerstand (mind. {target_hint}) und sitzt dein Stopp unter dem letzten Swing-Tief, sodass das CRV mindestens **2:1** bleibt?"
         )
@@ -206,7 +295,7 @@ def analyze_chart_image_with_ai(pil_img: Image.Image, ticker: str, min_profit_pc
         f"1. Trendrichtung, Kerzenstruktur & sichtbare Unterstützungen/Widerstände\n"
         f"2. Sichtbare Indikatoren / Muster / Volumen (falls erkennbar)\n"
         f"3. Konkreter Plan für ein Mindest-Gewinnziel von +{min_profit_pct:.0f} %: Einstiegszone, Stop-Loss, Gewinnziel und CRV (mindestens 2:1)\n"
-        f"4. Klare Einschätzung (Jetzt prüfen / Abwarten / Meiden) mit kurzem Risiko-Hinweis."
+        f"4. Klare Einschätzung (Jetzt prüfen / Abwarten / Meiden) inklusive Gegenargumenten/Risiko-Hinweis."
     )
 
     try:
@@ -763,6 +852,8 @@ def answer_live_chat(prompt: str, current_analysis: Dict[str, Any]) -> str:
         st.session_state.selected_category = t_cat
         st.session_state.selected_name = t_name
 
+    is_trading_q = any(k in q_low for k in TRADING_KEYWORDS) or (matched_row is not None)
+
     ticker = target_analysis.get("ticker", "N/A")
     name = target_analysis.get("name", ticker)
     action_label = target_analysis.get("action_label", "Abwarten")
@@ -782,21 +873,29 @@ def answer_live_chat(prompt: str, current_analysis: Dict[str, Any]) -> str:
     if client is not None:
         recent_history = st.session_state.chat_history[-6:]
         hist_txt = "\n".join(f"{m['role']}: {m['content']}" for m in recent_history)
-        context_block = (
-            f"Aktuelles Asset: {name} ({ticker}), Kurs: {target_analysis.get('last_price', entry)}, "
-            f"Aktion: {action_label} ({action_reason}), Strategie: {strat_name}, "
-            f"Realistische Winrate: {winrate} %, Erwartungswert: {exp_r} R, CRV: {rr}:1, "
-            f"Mindest-Gewinnziel: +{min_profit_pct:.0f} %, Entry: {entry}, Stopp: {stop_loss}, Ziel: {target_p}, "
-            f"Volatilität: {vol_info.get('regime', '-')} ({vol_info.get('atr_pct', 0.0)} % ATR), "
-            f"AAOIFI-Halal: {halal_status} ({halal_info.get('reason', '')})."
-        )
-        ai_prompt = (
-            f"Du bist JARVIS, ein direkter, sachlicher Trading-Assistent auf Deutsch. "
-            f"Beantworte die Frage des Nutzers individuell, präzise und ohne Floskeln.\n"
-            f"Kontext:\n{context_block}\n\n"
-            f"Bisheriger Verlauf:\n{hist_txt}\n\n"
-            f"Aktuelle Frage: {q}"
-        )
+        if is_trading_q:
+            context_block = (
+                f"Aktuelles Asset: {name} ({ticker}), Kurs: {target_analysis.get('last_price', entry)}, "
+                f"Aktion: {action_label} ({action_reason}), Strategie: {strat_name}, "
+                f"Realistische Winrate: {winrate} %, Erwartungswert: {exp_r} R, CRV: {rr}:1, "
+                f"Mindest-Gewinnziel: +{min_profit_pct:.0f} %, Entry: {entry}, Stopp: {stop_loss}, Ziel: {target_p}, "
+                f"Volatilität: {vol_info.get('regime', '-')} ({vol_info.get('atr_pct', 0.0)} % ATR), "
+                f"AAOIFI-Halal: {halal_status} ({halal_info.get('reason', '')})."
+            )
+            ai_prompt = (
+                f"Du bist JARVIS, ein direkter, sachlicher Trading-Assistent auf Deutsch. "
+                f"Beantworte die Frage des Nutzers individuell, intensiv und mit konkreter Begründung sowie Risiken.\n"
+                f"Kontext:\n{context_block}\n\n"
+                f"Bisheriger Verlauf:\n{hist_txt}\n\n"
+                f"Aktuelle Frage: {q}"
+            )
+        else:
+            ai_prompt = (
+                f"Du bist JARVIS, ein hilfsbereiter, klarer und sachlicher Assistent auf Deutsch. "
+                f"Beantworte die allgemeine Frage direkt und verständlich.\n\n"
+                f"Bisheriger Verlauf:\n{hist_txt}\n\n"
+                f"Aktuelle Frage: {q}"
+            )
         try:
             resp = client.models.generate_content(model="gemini-2.5-flash", contents=ai_prompt)
             ans_txt = (resp.text or "").strip()
@@ -899,6 +998,7 @@ def get_current_asset_analysis() -> Dict[str, Any]:
     )
     analysis = apply_profit_target_to_analysis(raw_analysis, min_profit_pct=min_profit_pct, min_rr=2.0)
     analysis["history"] = df_chart if not df_chart.empty else df_strategy
+    analysis["deep_rationale"] = build_deep_rationale(analysis, min_profit_pct=min_profit_pct)
     analysis["news_cards"] = dm.get_german_news(query=name or ticker, limit=6)
     analysis["market_news_cards"] = dm.get_german_news(query="Weltwirtschaft Börse Aktien Krypto", limit=6)
 
@@ -977,16 +1077,25 @@ def render_dashboard_page() -> None:
         vol_info = analysis.get("volatility", {})
         upcoming = analysis.get("upcoming_patterns", [])
         up_summary = ", ".join(u.get("title", "") for u in upcoming) if upcoming else "Keine unmittelbare Vorwarnung"
+        deep = analysis.get("deep_rationale") or build_deep_rationale(analysis, min_profit_pct)
+        reasons_html = "".join(f"<li style='margin-bottom:3px;'>{r}</li>" for r in deep.get("reasons", []))
+        risks_html = "".join(f"<li style='margin-bottom:3px;'>{rk}</li>" for rk in deep.get("risks", []))
 
         st.markdown(
             f"""
             <div class="matte-card">
-                <div class="matte-label">JARVIS Empfehlung</div>
+                <div class="matte-label">JARVIS Empfehlung & Begründung</div>
                 <div style="margin:5px 0;">{render_action_pill(analysis.get("action_code", "ABWARTEN"))}</div>
                 <div style="font-size:0.78rem; color:#d1d5db;">{analysis.get("action_reason", "")}</div>
                 <div style="font-size:0.72rem; color:#9ca3af; margin-top:6px;">
                     <b>Volatilität:</b> {vol_info.get("regime", "-")} ({vol_info.get("atr_pct", 0.0)} % ATR)<br>
                     <b>Vorwarnung:</b> {up_summary}
+                </div>
+                <div style="font-size:0.72rem; color:#cbd5e1; margin-top:8px;">
+                    <b style="color:#34d399;">Argumente / Fakten:</b>
+                    <ul style="padding-left:15px; margin:3px 0 6px 0;">{reasons_html}</ul>
+                    <b style="color:#f87171;">Gegenargumente / Risiken:</b>
+                    <ul style="padding-left:15px; margin:3px 0 0 0;">{risks_html}</ul>
                 </div>
             </div>
             """,
@@ -1347,7 +1456,7 @@ def render_dashboard_page() -> None:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-        p_in = st.chat_input("Stell Jarvis eine Frage zu Chart, Ziel, CRV, Halal oder News...")
+        p_in = st.chat_input("Frag Jarvis zu Chart, Ziel, CRV, Halal, News oder Allgemeines...")
         if p_in:
             st.session_state.chat_history.append({"role": "user", "content": p_in})
             ans = answer_live_chat(p_in, analysis)
