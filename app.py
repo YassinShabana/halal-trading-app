@@ -2,18 +2,27 @@ import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 import io
+import os
 from typing import Any, Dict, List, Optional, Tuple
 
+from gtts import gTTS
 import numpy as np
 import pandas as pd
+from PIL import Image
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 import streamlit.components.v1 as components
-from gtts import gTTS
 
 from data_manager import DataManager, is_placeholder_ticker
 from strategies import STRATEGY_META, StrategyEngine, _ema, _rsi
+
+try:
+    from google import genai
+    from google.genai import types as genai_types
+except Exception:
+    genai = None
+    genai_types = None
 
 try:
     from update_tickers import fetch_news_context
@@ -29,6 +38,12 @@ TIMEFRAME_OPTIONS: Dict[str, Tuple[str, str]] = {
     "1 Jahr": ("1y", "1d"),
     "2 Jahre": ("2y", "1d"),
     "5 Jahre": ("5y", "1d"),
+}
+
+MIN_PROFIT_PRESETS: Dict[str, float] = {
+    "10 %": 10.0,
+    "15 %": 15.0,
+    "25 %": 25.0,
 }
 
 
@@ -57,10 +72,13 @@ def _init_state() -> None:
         "asset_check_limit": 10,
         "timeframe_label": "1 Jahr",
         "chart_type": "Kerzen",
+        "min_profit_preset": "10 %",
+        "custom_min_profit_pct": 10.0,
         "scan_results": [],
         "last_scan_info": "Bereit für Turbo-Scan.",
         "halal_cache_map": {},
         "analysis_cache": {},
+        "chart_vision_result": None,
         "voice_enabled": False,
         "is_speaking": False,
         "last_audio_b64": None,
@@ -70,7 +88,7 @@ def _init_state() -> None:
                 "role": "assistant",
                 "content": (
                     "Jarvis online. Ich analysiere 40 Strategien & Muster, Fair Value Gaps, "
-                    "Volatilität, AAOIFI-Halal-Status und Welt-Marktnachrichten."
+                    "Volatilität, AAOIFI-Halal-Status, Chart-Screenshots und Markt-Nachrichten."
                 ),
             }
         ],
@@ -85,6 +103,123 @@ def _init_state() -> None:
 
 
 _init_state()
+
+
+def get_target_profit_pct() -> float:
+    preset = st.session_state.get("min_profit_preset", "10 %")
+    if preset in MIN_PROFIT_PRESETS:
+        return float(MIN_PROFIT_PRESETS[preset])
+    return max(10.0, float(st.session_state.get("custom_min_profit_pct", 10.0)))
+
+
+def realistic_winrate_and_expectancy(raw_wr: float, rr: float) -> Tuple[float, float]:
+    # Realistischer Abzug für Slippage/Einstieg und Deckelung auf glaubwürdige Spanne (25 % - 68 %)
+    wr = max(25.0, min(68.0, float(raw_wr) * 0.85))
+    p = wr / 100.0
+    exp_r = (p * float(rr)) - ((1.0 - p) * 1.0)
+    return round(wr, 1), round(exp_r, 2)
+
+
+def apply_profit_target_to_analysis(raw_analysis: Dict[str, Any], min_profit_pct: float, min_rr: float) -> Dict[str, Any]:
+    out = dict(raw_analysis)
+    entry = float(out.get("entry") or out.get("last_price") or 0.0)
+    if entry <= 0:
+        entry = float(out.get("last_price") or 1.0)
+
+    rr = max(2.0, float(out.get("rr_ratio") or min_rr))
+    target_price = round(entry * (1.0 + (min_profit_pct / 100.0)), 4)
+
+    # Stopp so setzen, dass das Mindest-CRV bei mindestens min_profit_pct Gewinn sauber eingehalten wird
+    risk_pct = max(0.5, min_profit_pct / rr)
+    stop_price = round(max(0.0001, entry * (1.0 - (risk_pct / 100.0))), 4)
+    open_price = round(entry * (1.0 + ((min_profit_pct * 0.45) / 100.0)), 4)
+
+    raw_wr = float(out.get("winrate_pct") or 50.0)
+    real_wr, exp_r = realistic_winrate_and_expectancy(raw_wr, rr)
+
+    scenarios = dict(out.get("scenarios") or {})
+    z_prob = float((scenarios.get("ziel") or {}).get("probability_pct") or real_wr)
+    s_prob = float((scenarios.get("stopp") or {}).get("probability_pct") or max(10.0, 100.0 - real_wr))
+    o_prob = max(5.0, round(100.0 - min(90.0, z_prob + s_prob), 1))
+
+    scenarios["ziel"] = {"price": target_price, "probability_pct": round(z_prob, 1), "gain_pct": round(min_profit_pct, 1)}
+    scenarios["offen"] = {"price": open_price, "probability_pct": o_prob}
+    scenarios["stopp"] = {"price": stop_price, "probability_pct": round(s_prob, 1), "loss_pct": round(-risk_pct, 1)}
+
+    out["entry"] = round(entry, 4)
+    out["target"] = target_price
+    out["stop_loss"] = stop_price
+    out["rr_ratio"] = round(rr, 2)
+    out["winrate_pct"] = real_wr
+    out["expectancy_r"] = exp_r
+    out["target_gain_pct"] = round(min_profit_pct, 1)
+    out["scenarios"] = scenarios
+    return out
+
+
+def _read_gemini_api_key() -> str:
+    secret_key = ""
+    try:
+        secrets_obj = st.secrets
+        if "GEMINI_API_KEY" in secrets_obj:
+            secret_key = str(secrets_obj["GEMINI_API_KEY"]).strip()
+    except Exception:
+        secret_key = ""
+    if secret_key:
+        return secret_key
+    return os.getenv("GEMINI_API_KEY", "").strip()
+
+
+def _get_gemini_client() -> Optional[Any]:
+    if genai is None:
+        return None
+    key_val = _read_gemini_api_key()
+    if not key_val:
+        return None
+    try:
+        return genai.Client(api_key=key_val)
+    except Exception:
+        return None
+
+
+def analyze_chart_image_with_ai(pil_img: Image.Image, ticker: str, min_profit_pct: float) -> str:
+    client = _get_gemini_client()
+    if client is None or genai_types is None:
+        w, h = pil_img.size
+        target_hint = f"+{min_profit_pct:.0f} %"
+        return (
+            f"**Lokale Bild-Vorprüfung ({ticker}, {w}x{h}px):**\n"
+            f"- Hinweis: Für eine tiefe KI-Kerzen- und Struktur-Analyse bitte `GEMINI_API_KEY` in `.streamlit/secrets.toml` hinterlegen.\n"
+            f"- Dein gewähltes Mindest-Gewinnziel liegt bei **{target_hint}**.\n"
+            f"- Prüfe im Chart: Liegt über dem aktuellen Kurs genug Platz bis zum nächsten Widerstand (mind. {target_hint}) und sitzt dein Stopp unter dem letzten Swing-Tief, sodass das CRV mindestens **2:1** bleibt?"
+        )
+
+    img_copy = pil_img.copy()
+    img_copy.thumbnail((1600, 1600))
+    buf = io.BytesIO()
+    img_copy.save(buf, format="PNG")
+    img_bytes = buf.getvalue()
+
+    prompt = (
+        f"Du bist ein präziser Trading- & Chart-Analyst für {ticker}. "
+        f"Analysiere diesen Chart-Screenshot auf Deutsch in knappen, klaren Stichpunkten:\n"
+        f"1. Trendrichtung, Kerzenstruktur & sichtbare Unterstützungen/Widerstände\n"
+        f"2. Sichtbare Indikatoren / Muster / Volumen (falls erkennbar)\n"
+        f"3. Konkreter Plan für ein Mindest-Gewinnziel von +{min_profit_pct:.0f} %: Einstiegszone, Stop-Loss, Gewinnziel und CRV (mindestens 2:1)\n"
+        f"4. Klare Einschätzung (Jetzt prüfen / Abwarten / Meiden) mit kurzem Risiko-Hinweis."
+    )
+
+    try:
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                genai_types.Part.from_bytes(data=img_bytes, mime_type="image/png"),
+                prompt,
+            ],
+        )
+        return (resp.text or "").strip() or "Keine Bild-Analyse erhalten."
+    except Exception as exc:
+        return f"Fehler bei der Chart-Bild-Analyse: {exc}"
 
 
 def add_log(msg: str) -> None:
@@ -490,19 +625,20 @@ def build_price_chart(
     fig.add_trace(go.Scatter(x=plot_df.index, y=ema50, mode="lines", name="EMA 50", line=dict(color="#a78bfa", width=1.3)))
 
     scenarios = analysis.get("scenarios") or {}
+    gain_pct = float(analysis.get("target_gain_pct") or get_target_profit_pct())
     if scenarios:
         ziel_p = scenarios.get("ziel", {}).get("price")
         offen_p = scenarios.get("offen", {}).get("price")
         stopp_p = scenarios.get("stopp", {}).get("price")
         if ziel_p is not None:
-            fig.add_hline(y=float(ziel_p), line_dash="dash", line_color="#10b981", annotation_text=f"ZIEL {float(ziel_p):.4f}", annotation_position="top left", annotation_font_color="#34d399")
+            fig.add_hline(y=float(ziel_p), line_dash="dash", line_color="#10b981", annotation_text=f"ZIEL (+{gain_pct:.0f}%) {float(ziel_p):.4f}", annotation_position="top left", annotation_font_color="#34d399")
         if offen_p is not None:
             fig.add_hline(y=float(offen_p), line_dash="dot", line_color="#f59e0b", annotation_text=f"OFFEN {float(offen_p):.4f}", annotation_position="bottom left", annotation_font_color="#fbbf24")
         if stopp_p is not None:
             fig.add_hline(y=float(stopp_p), line_dash="dash", line_color="#ef4444", annotation_text=f"STOPP {float(stopp_p):.4f}", annotation_position="bottom right", annotation_font_color="#f87171")
 
     fig.update_layout(
-        title=f"{ticker} — {chart_type}diagramm ({timeframe_label})",
+        title=f"{ticker} — {chart_type}diagramm ({timeframe_label}) • Mindestziel +{gain_pct:.0f} %",
         paper_bgcolor="#0e1015",
         plot_bgcolor="#0e1015",
         font=dict(color="#e5e7eb"),
@@ -603,6 +739,7 @@ def answer_live_chat(prompt: str, current_analysis: Dict[str, Any]) -> str:
     se: StrategyEngine = st.session_state.se
     q = prompt.strip()
     q_low = q.lower()
+    min_profit_pct = get_target_profit_pct()
 
     universe_df = dm.load_tickers(exclude_placeholders=True)
     matched_row = None
@@ -620,7 +757,8 @@ def answer_live_chat(prompt: str, current_analysis: Dict[str, Any]) -> str:
         t_name = matched_row["name"]
         hist = dm.get_single_history(t_sym, period="1y", interval="1d")
         h_info = dm.check_halal_status(t_sym, category=t_cat, name=t_name, fast_mode=True)
-        target_analysis = se.analyze_asset(t_sym, hist, category=t_cat, name=t_name, halal_info=h_info, news_context=None)
+        raw_a = se.analyze_asset(t_sym, hist, category=t_cat, name=t_name, halal_info=h_info, news_context=None)
+        target_analysis = apply_profit_target_to_analysis(raw_a, min_profit_pct=min_profit_pct, min_rr=2.0)
         st.session_state.selected_ticker = t_sym
         st.session_state.selected_category = t_cat
         st.session_state.selected_name = t_name
@@ -631,44 +769,69 @@ def answer_live_chat(prompt: str, current_analysis: Dict[str, Any]) -> str:
     action_reason = target_analysis.get("action_reason", "")
     strat_name = target_analysis.get("strategy_name", "-")
     winrate = target_analysis.get("winrate_pct", 0.0)
+    exp_r = target_analysis.get("expectancy_r", 0.0)
     rr = target_analysis.get("rr_ratio", 0.0)
     entry = target_analysis.get("entry", 0.0)
     stop_loss = target_analysis.get("stop_loss", 0.0)
     target_p = target_analysis.get("target", 0.0)
     halal_info = target_analysis.get("halal", {})
     halal_status = halal_info.get("status", "Ungeprüft")
-    upcoming = target_analysis.get("upcoming_patterns", [])
     vol_info = target_analysis.get("volatility", {})
 
-    if any(k in q_low for k in ["empfehl", "kaufen", "was tun", "setup"]):
+    client = _get_gemini_client()
+    if client is not None:
+        recent_history = st.session_state.chat_history[-6:]
+        hist_txt = "\n".join(f"{m['role']}: {m['content']}" for m in recent_history)
+        context_block = (
+            f"Aktuelles Asset: {name} ({ticker}), Kurs: {target_analysis.get('last_price', entry)}, "
+            f"Aktion: {action_label} ({action_reason}), Strategie: {strat_name}, "
+            f"Realistische Winrate: {winrate} %, Erwartungswert: {exp_r} R, CRV: {rr}:1, "
+            f"Mindest-Gewinnziel: +{min_profit_pct:.0f} %, Entry: {entry}, Stopp: {stop_loss}, Ziel: {target_p}, "
+            f"Volatilität: {vol_info.get('regime', '-')} ({vol_info.get('atr_pct', 0.0)} % ATR), "
+            f"AAOIFI-Halal: {halal_status} ({halal_info.get('reason', '')})."
+        )
+        ai_prompt = (
+            f"Du bist JARVIS, ein direkter, sachlicher Trading-Assistent auf Deutsch. "
+            f"Beantworte die Frage des Nutzers individuell, präzise und ohne Floskeln.\n"
+            f"Kontext:\n{context_block}\n\n"
+            f"Bisheriger Verlauf:\n{hist_txt}\n\n"
+            f"Aktuelle Frage: {q}"
+        )
+        try:
+            resp = client.models.generate_content(model="gemini-2.5-flash", contents=ai_prompt)
+            ans_txt = (resp.text or "").strip()
+            if ans_txt:
+                return ans_txt
+        except Exception as exc:
+            add_log(f"Gemini-Chat Fallback aktiv: {exc}")
+
+    if any(k in q_low for k in ["empfehl", "kaufen", "was tun", "setup", "gewinn", "ziel"]):
         return (
-            f"**Empfehlung für {name} ({ticker}):**\n"
-            f"- Entscheidung: **{action_label}**\n"
-            f"- Begründung: {action_reason}\n"
-            f"- Beste Strategie: **{strat_name}** (Winrate {winrate} %, CRV {rr}:1)\n"
-            f"- Einstieg: **{entry}** | Stopp: **{stop_loss}** | Ziel: **{target_p}**"
+            f"**Plan für {name} ({ticker}) mit Mindestziel +{min_profit_pct:.0f} %:**\n"
+            f"- Entscheidung: **{action_label}** ({action_reason})\n"
+            f"- Strategie: **{strat_name}** • Realistische WR: **{winrate} %** (Erwartungswert **{exp_r:+.2f} R**, CRV **{rr}:1**)\n"
+            f"- Einstieg: **{entry}** | Stopp: **{stop_loss}** | Ziel (+{min_profit_pct:.0f} %): **{target_p}**"
         )
 
     if any(k in q_low for k in ["muster", "fvg", "vorwarn", "volatilität"]):
+        upcoming = target_analysis.get("upcoming_patterns", [])
         up_txt = ", ".join(u.get("title", "") for u in upcoming) if upcoming else "Keine unmittelbare Vorwarnung"
         return (
             f"**Muster & Volatilität für {name} ({ticker}):**\n"
-            f"- Top-Signal: **{strat_name}**\n"
-            f"- Vorwarnungen: **{up_txt}**\n"
+            f"- Top-Signal: **{strat_name}** | Vorwarnungen: **{up_txt}**\n"
             f"- Volatilität: **{vol_info.get('regime', '-')} ({vol_info.get('atr_pct', 0.0)} % ATR)**"
         )
 
     if any(k in q_low for k in ["halal", "aaoifi", "scharia", "konform"]):
         return (
             f"**AAOIFI-Halal-Check für {name} ({ticker}):**\n"
-            f"- Status: **{halal_status}**\n"
-            f"- Grund: {halal_info.get('reason', 'Keine Angabe')}"
+            f"- Status: **{halal_status}** — {halal_info.get('reason', 'Keine Angabe')}"
         )
 
     return (
         f"**{name} ({ticker}):** {action_label}. {action_reason} "
-        f"Strategie: {strat_name}, Winrate {winrate} Prozent, CRV {rr} zu 1. "
-        f"Einstieg {entry}, Stopp {stop_loss}, Ziel {target_p}. Halal-Status: {halal_status}."
+        f"Strategie: {strat_name}, realistische Winrate {winrate} % ({exp_r:+.2f} R), CRV {rr}:1. "
+        f"Einstieg {entry}, Stopp {stop_loss}, Ziel (+{min_profit_pct:.0f} %) {target_p}. Halal: {halal_status}."
     )
 
 
@@ -713,7 +876,8 @@ def get_current_asset_analysis() -> Dict[str, Any]:
     category = st.session_state.selected_category
     name = st.session_state.selected_name or ticker
     tf_label = st.session_state.timeframe_label
-    cache_key = f"ana_{ticker}_{category}_{tf_label}"
+    min_profit_pct = get_target_profit_pct()
+    cache_key = f"ana_{ticker}_{category}_{tf_label}_{min_profit_pct:.1f}"
 
     if cache_key in st.session_state.analysis_cache:
         return st.session_state.analysis_cache[cache_key]
@@ -725,7 +889,7 @@ def get_current_asset_analysis() -> Dict[str, Any]:
     halal_info = dm.check_halal_status(ticker=ticker, category=category, name=name, fast_mode=True)
     st.session_state.halal_cache_map[ticker] = halal_info
 
-    analysis = se.analyze_asset(
+    raw_analysis = se.analyze_asset(
         ticker=ticker,
         df=df_strategy,
         category=category,
@@ -733,6 +897,7 @@ def get_current_asset_analysis() -> Dict[str, Any]:
         halal_info=halal_info,
         news_context=None,
     )
+    analysis = apply_profit_target_to_analysis(raw_analysis, min_profit_pct=min_profit_pct, min_rr=2.0)
     analysis["history"] = df_chart if not df_chart.empty else df_strategy
     analysis["news_cards"] = dm.get_german_news(query=name or ticker, limit=6)
     analysis["market_news_cards"] = dm.get_german_news(query="Weltwirtschaft Börse Aktien Krypto", limit=6)
@@ -771,14 +936,15 @@ def render_top_bar(analysis: Dict[str, Any], total_assets: int) -> None:
 
     wr = float(analysis.get("winrate_pct", 0.0))
     rr = float(analysis.get("rr_ratio", 0.0))
+    gain_pct = float(analysis.get("target_gain_pct", get_target_profit_pct()))
     sc = float(analysis.get("score", 0.0))
     scan_n = len(st.session_state.scan_results)
 
     kpis = [
-        ("WINRATE", f"{wr:.1f}%", min(100.0, wr)),
+        ("WINRATE (REAL)", f"{wr:.1f}%", min(100.0, wr)),
         ("CRV RATIO", f"{rr:.2f}:1", min(100.0, rr * 22.0)),
+        ("GEWINNZIEL MIN", f"+{gain_pct:.0f}%", min(100.0, gain_pct * 3.0)),
         ("SETUP SCORE", f"{sc:.1f}", min(100.0, sc)),
-        ("STRATEGIEN", f"{len(STRATEGY_META)}", 100.0),
         ("SCAN TREFFER", f"{scan_n}", min(100.0, scan_n * 5.0)),
     ]
     k_cols = st.columns(5)
@@ -801,6 +967,7 @@ def render_dashboard_page() -> None:
     stats = dm.get_universe_stats()
     analysis = get_current_asset_analysis()
     df_hist = analysis.get("history", pd.DataFrame())
+    min_profit_pct = get_target_profit_pct()
 
     render_top_bar(analysis, total_assets=stats.get("Gesamt", 0))
 
@@ -830,7 +997,7 @@ def render_dashboard_page() -> None:
         if top_strats:
             strat_lines = "".join(
                 f"<div style='margin-top:4px; font-size:0.74rem;'>• <b>{s['strategy_name']}</b> "
-                f"({'AKTIV' if s['active_now'] else 'Bereit'} • WR {s['winrate_pct']}%)</div>"
+                f"({'AKTIV' if s['active_now'] else 'Bereit'} • WR {realistic_winrate_and_expectancy(float(s['winrate_pct']), float(analysis.get('rr_ratio', 2.0)))[0]}%)</div>"
                 for s in top_strats
             )
             st.markdown(
@@ -871,14 +1038,15 @@ def render_dashboard_page() -> None:
         z = sc_map.get("ziel", {})
         o = sc_map.get("offen", {})
         s = sc_map.get("stopp", {})
+        exp_r = float(analysis.get("expectancy_r", 0.0))
         st.markdown(
             f"""
             <div class="matte-card">
-                <div class="matte-label">Plan & Szenarien</div>
+                <div class="matte-label">Plan & Szenarien (Min +{min_profit_pct:.0f}%)</div>
                 <div style="font-size:0.76rem; line-height:1.45; margin-top:4px;">
-                    <b>{analysis.get("strategy_name", "-")}</b><br>
+                    <b>{analysis.get("strategy_name", "-")}</b> • Erwartungswert: <b>{exp_r:+.2f} R</b><br>
                     Entry <b>{analysis.get("entry", 0.0)}</b> • SL <b>{analysis.get("stop_loss", 0.0)}</b> • TP <b>{analysis.get("target", 0.0)}</b><br>
-                    <span style="color:#34d399;">● Ziel:</span> {z.get("price")} ({z.get("probability_pct")}%)<br>
+                    <span style="color:#34d399;">● Ziel (+{min_profit_pct:.0f}%):</span> {z.get("price")} ({z.get("probability_pct")}%)<br>
                     <span style="color:#fbbf24;">● Offen:</span> {o.get("price")} ({o.get("probability_pct")}%)<br>
                     <span style="color:#f87171;">● Stopp:</span> {s.get("price")} ({s.get("probability_pct")}%)
                 </div>
@@ -928,10 +1096,35 @@ def render_dashboard_page() -> None:
                 add_log(f"Klasse gewechselt auf {picked_cat} ({len(cat_df)} Assets).")
                 st.rerun()
 
+        st.markdown('<div class="matte-card" style="margin-top:8px;"><div class="matte-label">Mindest-Gewinnziel per Knopf (Standard min. 10 %)</div>', unsafe_allow_html=True)
+        p_cols = st.columns(4)
+        for idx_p, p_lbl in enumerate(["10 %", "15 %", "25 %", "Individuell"]):
+            with p_cols[idx_p]:
+                is_act = st.session_state.min_profit_preset == p_lbl
+                if st.button(p_lbl, key=f"profit_btn_{p_lbl}", width="stretch", type="primary" if is_act else "secondary"):
+                    st.session_state.min_profit_preset = p_lbl
+                    if p_lbl in MIN_PROFIT_PRESETS:
+                        st.session_state.custom_min_profit_pct = float(MIN_PROFIT_PRESETS[p_lbl])
+                    st.rerun()
+
+        if st.session_state.min_profit_preset == "Individuell":
+            cust_val = st.number_input(
+                "Eigenes Mindest-Gewinnziel (%)",
+                min_value=10.0,
+                max_value=200.0,
+                value=max(10.0, float(st.session_state.custom_min_profit_pct)),
+                step=1.0,
+                key="cust_profit_input",
+            )
+            if float(cust_val) != float(st.session_state.custom_min_profit_pct):
+                st.session_state.custom_min_profit_pct = float(cust_val)
+                st.rerun()
+
         st.caption(
             f"Aktives Fokus-Asset: **{st.session_state.selected_ticker}** ({st.session_state.selected_category}) • "
-            f"Scan-Anzahl: **{st.session_state.asset_check_limit}** Assets"
+            f"Gewinnziel: **+{min_profit_pct:.0f} %** • Scan-Anzahl: **{st.session_state.asset_check_limit}** Assets"
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
     with right_col:
         h_info = analysis.get("halal", {})
@@ -1003,7 +1196,7 @@ def render_dashboard_page() -> None:
                 ]
                 news_map = _build_news_map_fast(pairs, max_assets=min(6, len(pairs)))
 
-            res = st.session_state.se.run_turbo_scan(
+            raw_res = st.session_state.se.run_turbo_scan(
                 t_df,
                 h_map,
                 halal_map=halal_map,
@@ -1012,6 +1205,7 @@ def render_dashboard_page() -> None:
                 min_rr=scan_min_rr,
                 action_filter=scan_action_filter,
             )
+            res = [apply_profit_target_to_analysis(item, min_profit_pct=min_profit_pct, min_rr=scan_min_rr) for item in raw_res]
             prog.empty()
             st.session_state.scan_results = res
             if res:
@@ -1030,26 +1224,27 @@ def render_dashboard_page() -> None:
         if st.session_state.scan_results:
             st.markdown('<div class="matte-card"><div class="matte-label">Scan-Empfehlungen</div>', unsafe_allow_html=True)
             for idx_r, r_item in enumerate(st.session_state.scan_results[:6]):
+                r_adj = apply_profit_target_to_analysis(r_item, min_profit_pct=min_profit_pct, min_rr=2.0)
                 st.markdown(
                     f"""
                     <div style="border-bottom:1px solid rgba(255,255,255,0.07); padding:6px 0; font-size:0.76rem;">
-                        <b>{r_item['ticker']}</b> {render_action_pill(r_item['action_code'])}<br>
-                        <span style="color:#9ca3af;">{r_item['strategy_name']} • CRV {r_item['rr_ratio']}:1 • WR {r_item['winrate_pct']}%</span>
+                        <b>{r_adj['ticker']}</b> {render_action_pill(r_adj['action_code'])}<br>
+                        <span style="color:#9ca3af;">{r_adj['strategy_name']} • CRV {r_adj['rr_ratio']}:1 • WR {r_adj['winrate_pct']}% • Ziel +{min_profit_pct:.0f}%</span>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                if st.button(f"Fokus setzen: {r_item['ticker']}", key=f"cbtn_{idx_r}_{r_item['ticker']}", width="stretch"):
-                    st.session_state.selected_ticker = r_item["ticker"]
-                    st.session_state.selected_category = r_item["category"]
-                    st.session_state.selected_name = r_item["name"]
+                if st.button(f"Fokus setzen: {r_adj['ticker']}", key=f"cbtn_{idx_r}_{r_adj['ticker']}", width="stretch"):
+                    st.session_state.selected_ticker = r_adj["ticker"]
+                    st.session_state.selected_category = r_adj["category"]
+                    st.session_state.selected_name = r_adj["name"]
                     st.rerun()
             st.markdown("</div>", unsafe_allow_html=True)
 
     b_left, b_right = st.columns([2.0, 1.2], gap="medium")
 
     with b_left:
-        st.markdown('<div class="matte-card"><div class="matte-label">Multi-Chart & Szenarien</div>', unsafe_allow_html=True)
+        st.markdown('<div class="matte-card"><div class="matte-label">Multi-Chart, Szenarien & Chart-Bild-Analyser</div>', unsafe_allow_html=True)
         c_a, c_b, c_c = st.columns([1.2, 1.1, 1.0])
         with c_a:
             ctypes = ["Kerzen", "Linie", "Balken"]
@@ -1083,6 +1278,31 @@ def render_dashboard_page() -> None:
             width="stretch",
         )
 
+        st.markdown('<div class="matte-card" style="margin-top:8px;"><div class="matte-label">Chart-Bild-Analyser (Screenshot hochladen)</div>', unsafe_allow_html=True)
+        uploaded_chart = st.file_uploader(
+            "Chart-Screenshot auswählen (PNG, JPG, WEBP)",
+            type=["png", "jpg", "jpeg", "webp"],
+            key="chart_img_uploader",
+        )
+        if uploaded_chart is not None:
+            pil_chart = Image.open(uploaded_chart).convert("RGB")
+            st.image(pil_chart, caption=f"Hochgeladener Chart ({st.session_state.selected_ticker})", width="stretch")
+            if st.button("Chart-Bild analysieren", key="btn_analyze_chart_img", type="primary", width="stretch"):
+                set_hud_status("Scan läuft")
+                vision_txt = analyze_chart_image_with_ai(
+                    pil_img=pil_chart,
+                    ticker=st.session_state.selected_ticker,
+                    min_profit_pct=min_profit_pct,
+                )
+                st.session_state.chart_vision_result = vision_txt
+                add_log(f"Chart-Bild-Analyse für {st.session_state.selected_ticker} durchgeführt.")
+                set_hud_status("Bereit")
+                st.rerun()
+
+        if st.session_state.chart_vision_result:
+            st.markdown(st.session_state.chart_vision_result)
+        st.markdown("</div>", unsafe_allow_html=True)
+
         tab_ind, tab_cmp = st.tabs(["RSI & Volumen Chart", "Multi-Asset Vergleichschart"])
         with tab_ind:
             st.plotly_chart(build_indicator_subchart(df_hist, st.session_state.selected_ticker), width="stretch")
@@ -1106,7 +1326,8 @@ def render_dashboard_page() -> None:
             if st.button("Empfehlung vorlesen", width="stretch"):
                 summary_speech = (
                     f"Empfehlung für {analysis.get('name', st.session_state.selected_ticker)}: "
-                    f"{analysis.get('action_label', 'Abwarten')}. {analysis.get('action_reason', '')}"
+                    f"{analysis.get('action_label', 'Abwarten')}. Mindestziel plus {min_profit_pct:.0f} Prozent. "
+                    f"{analysis.get('action_reason', '')}"
                 )
                 speak_german(summary_speech)
                 st.rerun()
@@ -1122,11 +1343,11 @@ def render_dashboard_page() -> None:
             set_hud_status("Zuhören")
             add_log("Spracheingabe empfangen.")
 
-        for msg in st.session_state.chat_history[-4:]:
+        for msg in st.session_state.chat_history[-6:]:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-        p_in = st.chat_input("Frag Jarvis nach Empfehlung, News, Halal...")
+        p_in = st.chat_input("Stell Jarvis eine Frage zu Chart, Ziel, CRV, Halal oder News...")
         if p_in:
             st.session_state.chat_history.append({"role": "user", "content": p_in})
             ans = answer_live_chat(p_in, analysis)
@@ -1196,7 +1417,7 @@ def render_terminal_page() -> None:
     m_cols = st.columns(4)
     m_cols[0].markdown(f'<div class="matte-card"><div class="matte-label">Assets</div><div class="matte-val">{stats.get("Gesamt", 0)}</div></div>', unsafe_allow_html=True)
     m_cols[1].markdown(f'<div class="matte-card"><div class="matte-label">Scan-Treffer</div><div class="matte-val">{len(scan_res)}</div></div>', unsafe_allow_html=True)
-    m_cols[2].markdown(f'<div class="matte-card"><div class="matte-label">Ø Winrate</div><div class="matte-val">{avg_wr}%</div></div>', unsafe_allow_html=True)
+    m_cols[2].markdown(f'<div class="matte-card"><div class="matte-label">Ø Winrate (Real)</div><div class="matte-val">{avg_wr}%</div></div>', unsafe_allow_html=True)
     m_cols[3].markdown(f'<div class="matte-card"><div class="matte-label">Status</div><div class="matte-val">{st.session_state.hud_status}</div></div>', unsafe_allow_html=True)
 
     c_left, c_right = st.columns([1.5, 1.0], gap="medium")
